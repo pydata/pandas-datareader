@@ -47,13 +47,14 @@ Using pandas datareader requires the following packages:
 -   requests>=2.19.0
 -   distutils (not included in standard library of Python 3.12 and above it, which can be solved by installing `setuptools`)
 
-Building the documentation additionally requires:
+To build the HTML documentation locally, run these commands from the root of your checkout in an activated virtual environment:
 
--   matplotlib
--   ipython
--   requests_cache
--   sphinx
--   pydata_sphinx_theme
+```sh
+python -m pip install -e . -r docs/requirements.txt
+python -m sphinx -M html docs/source docs/build
+```
+
+Open `docs/build/html/index.html` in a browser. After editing the source files, rerun the Sphinx command to see your changes.
 
 Development and testing additionally requires:
 
