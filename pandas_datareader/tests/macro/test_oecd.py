@@ -1,3 +1,5 @@
+import copy
+
 import pandas as pd
 
 from pandas_datareader.macro.oecd import OECDClient
@@ -133,3 +135,21 @@ def test_build_result_from_payload():
     assert result.provider == "oecd"
     assert result.metadata["title"] == "Trade union density"
     assert "dimensions" in result.metadata
+
+
+def test_build_result_from_payload_single_structure():
+    # The live OECD endpoint answers with SDMX-JSON 1.0 inside the "data"
+    # envelope, so the data structure is a single object under "structure"
+    # instead of a list under "structures".
+    payload = copy.deepcopy(OECD_PAYLOAD)
+    payload["data"]["structure"] = payload["data"].pop("structures")[0]
+
+    result = OECDClient()._build_result_from_payload(
+        "OECD.ELS.SAE,DSD_TUD_CBC@DF_CBC,1.0", payload
+    )
+    expected = OECDClient()._build_result_from_payload(
+        "OECD.ELS.SAE,DSD_TUD_CBC@DF_CBC,1.0", OECD_PAYLOAD
+    )
+
+    pd.testing.assert_frame_equal(result.data, expected.data)
+    assert result.metadata["title"] == "Trade union density"
