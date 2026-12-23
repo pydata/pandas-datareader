@@ -4,7 +4,7 @@ from xml.etree import ElementTree as ET
 
 import pandas as pd
 
-from pandas_datareader.io.jsdmx import read_jsdmx
+from pandas_datareader.io.jsdmx import _get_message_structure, read_jsdmx
 from pandas_datareader.macro.base import (
     MacroClientBase,
     MacroNotFoundError,
@@ -61,7 +61,7 @@ class OECDClient(MacroClientBase):
 
     @staticmethod
     def _extract_dimensions(payload):
-        structure = payload["data"]["structures"][0]
+        structure = _get_message_structure(payload)
         dimensions = []
         labels = {}
         for group_name, dims in structure.get("dimensions", {}).items():
@@ -81,7 +81,7 @@ class OECDClient(MacroClientBase):
     def _build_result_from_payload(self, dataset_id, payload, query=None):
         data = read_jsdmx(payload)
         dimensions, labels = self._extract_dimensions(payload)
-        structure = payload["data"]["structures"][0]
+        structure = _get_message_structure(payload)
         metadata = {
             "title": structure.get("name"),
             "description": structure.get("description"),

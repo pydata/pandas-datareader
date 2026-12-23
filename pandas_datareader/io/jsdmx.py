@@ -50,8 +50,10 @@ def read_jsdmx(path_or_buf):
             raise ValueError("length of 'dataSets' must be 1")
         dataset = dataset[0]
         values = _parse_values(dataset, index=index, columns=columns)
-    elif "data" in data and "structures" in data["data"]:
-        structure = data["data"]["structures"][0]
+    elif "data" in data and (
+        "structures" in data["data"] or "structure" in data["data"]
+    ):
+        structure = _get_message_structure(data)
         observation_dims = _normalize_v2_dimensions(
             structure["dimensions"]["observation"]
         )
@@ -69,6 +71,19 @@ def read_jsdmx(path_or_buf):
 
     df = pd.DataFrame(values, columns=columns, index=index)
     return df
+
+
+def _get_message_structure(data):
+    """Return the data structure of an SDMX-JSON message with a ``data`` envelope.
+
+    SDMX-JSON 2.0 messages carry a list under ``data.structures``; the OECD
+    endpoint, which answers with SDMX-JSON 1.0 inside the same envelope, carries
+    a single object under ``data.structure``.
+    """
+    envelope = data["data"]
+    if "structures" in envelope:
+        return envelope["structures"][0]
+    return envelope["structure"]
 
 
 def _normalize_v2_dimensions(dimensions):
