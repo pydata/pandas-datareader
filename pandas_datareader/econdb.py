@@ -107,17 +107,14 @@ class EcondbReader(_BaseReader):
             def show_func(x):
                 return x[: x.find(":")]
 
-        unique_keys = {k for s in results for k in s["additional_metadata"]}
+        keys = list(dict.fromkeys(k for s in results for k in s["additional_metadata"]))
         for entry in results:
             series = pd.DataFrame(entry["data"])[["dates", "values"]].set_index("dates")
             head = entry["additional_metadata"]
-            for k in unique_keys:
-                if k not in head:
-                    head[k] = "-1:None"
             if head != "":  # this additional metadata is not blank
                 series.columns = pd.MultiIndex.from_tuples(
-                    [[show_func(x) for x in head.values()]],
-                    names=[show_func(x) for x in head.keys()],
+                    [[show_func(head.get(k, "-1:None")) for k in keys]],
+                    names=[show_func(k) for k in keys],
                 )
             else:
                 series.rename(columns={"values": entry["ticker"]}, inplace=True)
