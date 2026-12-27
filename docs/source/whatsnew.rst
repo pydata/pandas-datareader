@@ -18,6 +18,15 @@ What's New
 
 These are new features and improvements of note in each release.
 
+Unreleased
+==========
+
+Bug fixes
+---------
+
+* Fixed the Fama/French reader silently omitting short tables, including the
+  annual Developed Momentum Factors table.
+
 .. include:: whatsnew/v0.11.0.txt
 .. include:: whatsnew/v0.10.0.txt
 .. include:: whatsnew/v0.9.1.txt
