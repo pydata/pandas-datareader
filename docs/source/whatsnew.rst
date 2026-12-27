@@ -18,6 +18,15 @@ What's New
 
 These are new features and improvements of note in each release.
 
+Unreleased
+==========
+
+Bug fixes
+---------
+
+* Fixed the Bank of Canada reader to identify complete CSV section markers,
+  report missing observations as a no-data error, and request Valet over HTTPS.
+
 .. include:: whatsnew/v0.11.0.txt
 .. include:: whatsnew/v0.10.0.txt
 .. include:: whatsnew/v0.9.1.txt
