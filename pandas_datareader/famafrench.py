@@ -81,7 +81,8 @@ class FamaFrenchReader(_BaseReader):
         }
 
         # headers in these files are not valid
-        if self.symbols.endswith("_Breakpoints"):
+        is_breakpoints = self.symbols.endswith("_Breakpoints")
+        if is_breakpoints:
             if self.symbols.find("-") > -1:
                 c = ["<=0", ">0"]
             else:
@@ -104,10 +105,22 @@ class FamaFrenchReader(_BaseReader):
         data = re.sub(r"\r(?!\n)", "\r\n", data)  # turn lone CR into CRLF
 
         for chunk in data.split(2 * "\r\n"):
-            if len(chunk) < 800:
-                doc_chunks.append(chunk.replace("\r\n", " ").strip())
+            # Breakpoint datasets have nonstandard headers handled above.
+            if is_breakpoints:
+                is_table = len(chunk) >= 800
             else:
+                header = re.search(r"^[ \t]*,", chunk, re.M)
+                is_table = header is not None and bool(
+                    re.search(
+                        r"^[ \t]*\d{4}(?:\d{2}){0,2}[ \t]*,",
+                        chunk[header.end() :],
+                        re.M,
+                    )
+                )
+            if is_table:
                 tables.append(chunk)
+            else:
+                doc_chunks.append(chunk.replace("\r\n", " ").strip())
 
         datasets, table_desc = {}, []
         for i, src in enumerate(tables):
