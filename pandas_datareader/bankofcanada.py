@@ -1,3 +1,6 @@
+import csv
+from io import StringIO
+
 from pandas_datareader.base import _BaseReader
 
 
@@ -8,7 +11,7 @@ class BankOfCanadaReader(_BaseReader):
     -----
     See `Bank of Canada <https://www.bankofcanada.ca/rates/>`__"""
 
-    _URL = "http://www.bankofcanada.ca/valet/observations"
+    _URL = "https://www.bankofcanada.ca/valet/observations"
 
     @property
     def url(self):
@@ -31,5 +34,18 @@ class BankOfCanadaReader(_BaseReader):
         """
         Clean up the response string
         """
-        data = response.text.split("OBSERVATIONS")[1]
-        return data.split("ERRORS")[0].strip()
+        records = csv.reader(StringIO(response.text.lstrip("\ufeff"), newline=""))
+        for row in records:
+            if row == ["OBSERVATIONS"]:
+                break
+        else:
+            return ""
+
+        output = StringIO(newline="")
+        writer = csv.writer(output)
+        for row in records:
+            if row == ["ERRORS"]:
+                break
+            if row:
+                writer.writerow(row)
+        return output.getvalue()
