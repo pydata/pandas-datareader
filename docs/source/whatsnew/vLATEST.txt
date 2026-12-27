@@ -2,3 +2,4 @@ Bug Fixes
 ~~~~~~~~~
 
 - Fixed FamaFrench reader to handle updated format
+- Preserve EconDB country and unit labels when metadata key order varies.
