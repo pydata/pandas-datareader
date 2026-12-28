@@ -2,3 +2,4 @@ Bug Fixes
 ~~~~~~~~~
 
 - Fixed FamaFrench reader to handle updated format
+- Fetch all result pages when downloading World Bank indicator observations.

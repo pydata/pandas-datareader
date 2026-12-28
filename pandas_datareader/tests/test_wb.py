@@ -347,3 +347,37 @@ class TestWB:
         result = result.sort_index()
         result = np.round(result, decimals=-1)
         tm.assert_frame_equal(result, expected, check_dtype=False)
+
+
+def test_wdi_download_reads_all_pages(monkeypatch):
+    class Response:
+        def __init__(self, page, pages):
+            self.page = page
+            self.pages = pages
+
+        def json(self):
+            observation = {
+                "country": {"id": "CA", "value": "Canada"},
+                "date": str(2024 - self.page),
+                "value": 30 - self.page,
+            }
+            return [{"page": self.page, "pages": self.pages, "total": 2}, [observation]]
+
+    calls = []
+
+    def response(url, params):
+        calls.append((url, params.copy()))
+        page = params.get("page", 1)
+        return Response(page, "2")
+
+    reader = WorldBankReader("NY.GDP.MKTP.CD", "CA", 2022, 2023, errors="raise")
+    monkeypatch.setattr(reader, "_get_response", response)
+    result = reader.read()
+    assert result["NY.GDP.MKTP.CD"].to_dict() == {
+        ("Canada", "2023"): 29,
+        ("Canada", "2022"): 28,
+    }
+    assert calls == [
+        (reader.url + "NY.GDP.MKTP.CD", reader.params),
+        (reader.url + "NY.GDP.MKTP.CD", {**reader.params, "page": 2}),
+    ]

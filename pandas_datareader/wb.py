@@ -678,6 +678,15 @@ class WorldBankReader(_BaseReader):
             msg = "No indicators returned data."
             raise ValueError(msg)
 
+    def _read_one_data(self, url, params):
+        payload = self._get_response(url, params=params).json()
+        frames = [self._read_lines(payload)]
+        pages = int(payload[0].get("pages", 1))
+        for page in range(2, pages + 1):
+            payload = self._get_response(url, params={**params, "page": page}).json()
+            frames.append(self._read_lines(payload))
+        return pd.concat(frames, ignore_index=True) if len(frames) > 1 else frames[0]
+
     def _read_lines(self, out):
         # Check to see if there is a possible problem
         possible_message = out[0]
