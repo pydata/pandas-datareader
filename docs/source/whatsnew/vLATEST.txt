@@ -2,3 +2,4 @@ Bug Fixes
 ~~~~~~~~~
 
 - Fixed FamaFrench reader to handle updated format
+- Apply the exact date range to monthly Eurostat Statistics API observations.

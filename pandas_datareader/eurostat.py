@@ -53,9 +53,24 @@ class EurostatReader(_BaseReader):
 
     def _read_one_data(self, url, params):
         if self.symbols in self._STATISTICS_PREFERRED:
-            payload = self._read_statistics_response()
-            data = self._read_statistics_payload(payload)
-            return self._format_columns(data)
+            data = self._read_statistics_payload(self._read_statistics_response())
+        else:
+            resp_dsd = self._get_response(self.dsd_url)
+            dsd = _read_sdmx_dsd(resp_dsd.content)
+
+            try:
+                resp = self._get_response(url)
+                data = read_sdmx(resp.content, dsd=dsd)
+            except requests.exceptions.RequestException:
+                payload = self._get_response(self.statistics_url).json()
+                data = self._read_statistics_payload(payload)
+
+        if self._should_parse_datetime_index(data.index):
+            data.index = pd.to_datetime(data.index)
+        if isinstance(data.index, pd.DatetimeIndex):
+            data = data.sort_index().truncate(self.start, self.end)
+
+        return self._format_columns(data)
 
         resp_dsd = self._get_response(self.dsd_url)
         dsd = _read_sdmx_dsd(resp_dsd.content)

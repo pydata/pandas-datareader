@@ -50,3 +50,32 @@ def test_parse_statistics_payload():
     )
 
     pd.testing.assert_frame_equal(result, expected)
+
+
+def test_statistics_preferred_respects_monthly_date_range(monkeypatch):
+    reader = EurostatReader("prc_hicp_manr", start="2020-02-01", end="2020-03-01")
+    payload = {
+        "id": ["time"],
+        "size": [4],
+        "dimension": {
+            "time": {
+                "category": {
+                    "index": {"2020-04": 0, "2020-01": 1, "2020-03": 2, "2020-02": 3},
+                    "label": {
+                        "2020-04": "2020-04",
+                        "2020-01": "2020-01",
+                        "2020-03": "2020-03",
+                        "2020-02": "2020-02",
+                    },
+                }
+            }
+        },
+        "value": {"0": 4.0, "1": 1.0, "2": 3.0, "3": 2.0},
+    }
+    monkeypatch.setattr(reader, "_read_statistics_response", lambda: payload)
+    result = reader.read()
+    expected = pd.DataFrame(
+        {"value": [2.0, 3.0]},
+        index=pd.DatetimeIndex(["2020-02-01", "2020-03-01"], name="TIME_PERIOD"),
+    )
+    pd.testing.assert_frame_equal(result, expected)
