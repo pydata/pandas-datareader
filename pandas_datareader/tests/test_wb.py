@@ -46,6 +46,11 @@ class TestWB:
         for result in [result2, result3, result4]:
             assert result.name.str.contains("GDP").any()
 
+    def test_search_source_organization(self):
+        result = search("World Bank", field="sourceOrganization")
+        assert not result.empty
+        assert result.sourceOrganization.str.contains("World Bank", case=False).all()
+
     def test_wdi_download(self):
         # Test a bad indicator with double (US), triple (USA),
         # standard (CA, MX), non standard (KSV),
