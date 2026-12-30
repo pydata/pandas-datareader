@@ -757,10 +757,6 @@ class WorldBankReader(_BaseReader):
         # Clean fields
         data.source = [x["value"] for x in data.source]
 
-        def encode_ascii(x):
-            return x.encode("ascii", "ignore")
-
-        data.sourceOrganization = data.sourceOrganization.apply(encode_ascii)
         # Clean topic field
 
         def get_value(x):

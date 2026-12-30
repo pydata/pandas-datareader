@@ -2,3 +2,5 @@ Bug Fixes
 ~~~~~~~~~
 
 - Fixed FamaFrench reader to handle updated format
+- Fixed World Bank searches by ``sourceOrganization`` by keeping organization
+  names as text instead of ASCII bytes.
